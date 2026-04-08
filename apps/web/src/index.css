@@ -1,0 +1,349 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  font-family: 'Segoe UI', 'Noto Sans', sans-serif;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root.dark {
+  color-scheme: dark;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+  color: #0f172a;
+  transition: background 280ms ease, color 280ms ease, border-color 280ms ease;
+}
+
+body[data-theme='light'] {
+  background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+  color: #0f172a;
+}
+
+body[data-theme='dark'] {
+  background: linear-gradient(180deg, #020617 0%, #0b1120 100%);
+  color: #e2e8f0;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+@keyframes atlas-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.996);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes atlas-enter-soft {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes atlas-elevate {
+  0% {
+    box-shadow: 0 0 0 rgba(15, 23, 42, 0);
+  }
+  100% {
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+  }
+}
+
+@keyframes atlas-fade {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes atlas-intro-pan {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(1%, -1%, 0) scale(1.035);
+  }
+}
+
+@keyframes atlas-intro-orb {
+  0% {
+    transform: translateY(0) scale(0.96);
+    opacity: 0.34;
+  }
+  100% {
+    transform: translateY(-12px) scale(1.03);
+    opacity: 0.58;
+  }
+}
+
+@keyframes atlas-intro-ring {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg) scale(0.95);
+    opacity: 0.26;
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(360deg) scale(1.05);
+    opacity: 0.48;
+  }
+}
+
+@keyframes atlas-intro-reveal {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+    letter-spacing: 0.02em;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    letter-spacing: 0;
+  }
+}
+
+@keyframes atlas-intro-content-float {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes atlas-intro-exit {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.01);
+  }
+}
+
+.atlas-enter {
+  animation: atlas-enter 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.atlas-enter-soft {
+  animation: atlas-enter-soft 260ms ease-out both;
+}
+
+.atlas-elevate {
+  animation: atlas-elevate 320ms ease-out both;
+}
+
+.atlas-fade {
+  animation: atlas-fade 240ms ease both;
+}
+
+.atlas-intro-shell {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  overflow: hidden;
+  background: radial-gradient(circle at 20% 20%, #dbeafe 0%, #bae6fd 34%, #f8fafc 70%);
+  animation: atlas-intro-pan 1600ms ease-in-out forwards;
+}
+
+.atlas-intro-shell-dark {
+  background: radial-gradient(circle at 20% 20%, #0f172a 0%, #082f49 34%, #020617 72%);
+}
+
+.atlas-intro-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.18) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.18) 1px, transparent 1px);
+  background-size: 34px 34px;
+  mask-image: radial-gradient(circle at center, black 40%, transparent 78%);
+}
+
+.atlas-intro-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(4px);
+  animation: atlas-intro-orb 1400ms ease-in-out infinite alternate;
+}
+
+.atlas-intro-orb-a {
+  top: 18%;
+  left: 14%;
+  width: 160px;
+  height: 160px;
+  background: rgba(14, 165, 233, 0.32);
+}
+
+.atlas-intro-orb-b {
+  right: 18%;
+  top: 24%;
+  width: 120px;
+  height: 120px;
+  background: rgba(34, 197, 94, 0.28);
+  animation-delay: 160ms;
+}
+
+.atlas-intro-orb-c {
+  bottom: 16%;
+  left: 44%;
+  width: 190px;
+  height: 190px;
+  background: rgba(99, 102, 241, 0.2);
+  animation-delay: 280ms;
+}
+
+.atlas-intro-content {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  height: 100%;
+  text-align: center;
+  padding: 0 1.5rem;
+  color: #0f172a;
+  animation: atlas-intro-content-float 1600ms ease-in-out infinite alternate;
+}
+
+.atlas-intro-shell-dark .atlas-intro-content {
+  color: #e2e8f0;
+}
+
+.atlas-intro-orbit-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(72vw, 520px);
+  height: min(72vw, 520px);
+  border-radius: 9999px;
+  border: 1px solid rgba(14, 116, 144, 0.25);
+  box-shadow:
+    0 0 0 12px rgba(14, 116, 144, 0.06),
+    inset 0 0 40px rgba(15, 23, 42, 0.08);
+  animation: atlas-intro-ring 2200ms linear infinite;
+}
+
+.atlas-intro-shell-dark .atlas-intro-orbit-ring {
+  border-color: rgba(103, 232, 249, 0.24);
+  box-shadow:
+    0 0 0 12px rgba(6, 182, 212, 0.08),
+    inset 0 0 48px rgba(2, 6, 23, 0.58);
+}
+
+.atlas-intro-kicker {
+  margin: 0;
+  font-size: 0.78rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #0e7490;
+  animation: atlas-intro-reveal 520ms ease both;
+}
+
+.atlas-intro-shell-dark .atlas-intro-kicker {
+  color: #67e8f9;
+}
+
+.atlas-intro-title {
+  margin: 0.55rem 0 0;
+  max-width: min(860px, 92vw);
+  font-size: clamp(1.2rem, 2.7vw, 2.1rem);
+  font-weight: 700;
+  line-height: 1.25;
+  text-transform: none;
+  animation: atlas-intro-reveal 660ms ease both;
+}
+
+.atlas-intro-subtitle {
+  margin: 0.75rem 0 0;
+  max-width: min(760px, 88vw);
+  font-size: clamp(0.88rem, 1.75vw, 1.05rem);
+  color: #334155;
+  animation: atlas-intro-reveal 760ms ease both;
+}
+
+.atlas-intro-shell-dark .atlas-intro-subtitle {
+  color: #cbd5e1;
+}
+
+.atlas-intro-skip {
+  margin-top: 1.15rem;
+  border: 1px solid rgba(15, 23, 42, 0.2);
+  background: rgba(255, 255, 255, 0.72);
+  color: #0f172a;
+  border-radius: 9999px;
+  padding: 0.45rem 1rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: transform 180ms ease, background-color 180ms ease;
+  animation: atlas-intro-reveal 860ms ease both;
+}
+
+.atlas-intro-skip:hover {
+  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.atlas-intro-shell-dark .atlas-intro-skip {
+  border-color: rgba(148, 163, 184, 0.4);
+  background: rgba(2, 6, 23, 0.48);
+  color: #e2e8f0;
+}
+
+.atlas-intro-shell-dark .atlas-intro-skip:hover {
+  background: rgba(15, 23, 42, 0.82);
+}
+
+.atlas-intro-exit {
+  animation: atlas-intro-exit 420ms ease forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
