@@ -8,6 +8,10 @@ interface InsightsTabProps {
   periodicDays: number
 }
 
+function sanitizeInsightText(text: string): string {
+  return text.replace(/\uFFFD/g, '')
+}
+
 export function InsightsTab({
   alerts,
   insights,
@@ -67,12 +71,14 @@ export function InsightsTab({
                   <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                     {insight.reason === 'critical'
                       ? 'Atualização por evento crítico'
-                      : 'Resumo autom�tico'}
+                      : 'Resumo automático'}
                   </p>
-                  <p className="mt-1 text-sm text-slate-700 dark:text-slate-200">{insight.summary}</p>
+                  <p className="mt-1 text-sm text-slate-700 dark:text-slate-200">
+                    {sanitizeInsightText(insight.summary)}
+                  </p>
                   <ul className="mt-2 list-disc pl-5 text-sm text-slate-600 dark:text-slate-300">
                     {insight.actions.map((action) => (
-                      <li key={action}>{action}</li>
+                      <li key={action}>{sanitizeInsightText(action)}</li>
                     ))}
                   </ul>
                   <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
