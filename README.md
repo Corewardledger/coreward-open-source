@@ -32,8 +32,11 @@ Variaveis em `apps/web/.env`:
 ```env
 VITE_SUPABASE_URL=
 VITE_SUPABASE_ANON_KEY=
-VITE_PLATFORM_MASTER_CODE=ATLAS-PLATFORM-0001
+VITE_ALLOW_INSECURE_LOCAL_AUTH=false
 ```
+
+`VITE_ALLOW_INSECURE_LOCAL_AUTH=true` deve ficar restrito a desenvolvimento local e nunca ir para producao.
+O acesso de plataforma fica do lado do backend, nao do client.
 
 ## Supabase local (opcional)
 
@@ -50,8 +53,11 @@ supabase functions serve export_report --env-file .env
 Variaveis esperadas no Supabase (Edge Functions):
 - `SUPABASE_URL`
 - `SUPABASE_SERVICE_ROLE_KEY`
+- `ALLOWED_ORIGINS` (csv com origens permitidas, ex: `https://app.coreward.com,https://admin.coreward.com`)
 - `OPENAI_API_KEY` (opcional, para GPT real)
 - `OPENAI_MODEL` (opcional, default: `gpt-4.1-mini`)
+- `ALLOW_PLATFORM_MASTER_CODE_ENV` (opcional, default `false`)
+- `PLATFORM_MASTER_CODE` (usar apenas se `ALLOW_PLATFORM_MASTER_CODE_ENV=true`)
 
 ## Decisoes-chave implementadas
 
@@ -77,5 +83,5 @@ npm run preview
 
 ## Observacoes
 
-- Em modo sem Supabase configurado, o frontend usa fallback local para facilitar prototipagem.
+- Em modo sem Supabase configurado, o frontend nao habilita autenticacao insegura por padrao.
 - Para producao, usar Supabase + Edge Functions + RLS.

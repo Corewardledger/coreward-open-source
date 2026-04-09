@@ -4,13 +4,13 @@ import { adminClient } from '../_shared/supabase.ts'
 
 Deno.serve(async (request) => {
   if (request.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders })
+    return new Response('ok', { headers: corsHeaders(request) })
   }
 
   try {
     const session = await resolveSession(request)
     if (!session?.organizationId) {
-      return jsonResponse({ message: 'Sessao invalida.' }, 401)
+      return jsonResponse(request, { message: 'Sessao invalida.' }, 401)
     }
 
     const supabase = adminClient()
@@ -23,7 +23,7 @@ Deno.serve(async (request) => {
       .eq('organization_id', session.organizationId)
       .eq('is_active', true)
     if (deactivateError) {
-      return jsonResponse({ message: 'Falha ao desativar codigo atual.' }, 500)
+      return jsonResponse(request, { message: 'Falha ao desativar codigo atual.' }, 500)
     }
 
     const { error: insertError } = await supabase.from('access_codes').insert({
@@ -33,7 +33,7 @@ Deno.serve(async (request) => {
       is_active: true,
     })
     if (insertError) {
-      return jsonResponse({ message: 'Falha ao criar novo codigo.' }, 500)
+      return jsonResponse(request, { message: 'Falha ao criar novo codigo.' }, 500)
     }
 
     const { error: revokeError } = await supabase
@@ -42,11 +42,11 @@ Deno.serve(async (request) => {
       .eq('organization_id', session.organizationId)
       .neq('session_token', session.sessionToken)
     if (revokeError) {
-      return jsonResponse({ message: 'Falha ao invalidar sessoes antigas.' }, 500)
+      return jsonResponse(request, { message: 'Falha ao invalidar sessoes antigas.' }, 500)
     }
 
-    return jsonResponse({ newCode })
+    return jsonResponse(request, { newCode })
   } catch (error) {
-    return jsonResponse({ message: (error as Error).message }, 500)
+    return jsonResponse(request, { message: (error as Error).message }, 500)
   }
 })

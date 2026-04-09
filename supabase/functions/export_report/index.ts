@@ -28,31 +28,34 @@ function buildCsv(rows: Array<Record<string, unknown>>): string {
 
 Deno.serve(async (request) => {
   if (request.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders })
+    return new Response('ok', { headers: corsHeaders(request) })
   }
 
   try {
     const session = await resolveSession(request)
     if (!session) {
-      return jsonResponse({ message: 'Sessao invalida.' }, 401)
+      return jsonResponse(request, { message: 'Sessao invalida.' }, 401)
     }
 
     const body = (await request.json().catch(() => ({}))) as ExportBody
+    if (body.mode !== undefined && body.mode !== 'platform_metrics' && body.mode !== 'organization_report') {
+      return jsonResponse(request, { message: 'mode invalido.' }, 400)
+    }
     const mode = body.mode ?? 'organization_report'
 
     const supabase = adminClient()
 
     if (mode === 'platform_metrics') {
       if (session.organizationId) {
-        return jsonResponse({ message: 'Acesso negado ao painel central.' }, 403)
+        return jsonResponse(request, { message: 'Acesso negado ao painel central.' }, 403)
       }
 
       const { data } = await supabase.from('platform_metrics_v').select('*').single()
-      return jsonResponse({ platformMetrics: data })
+      return jsonResponse(request, { platformMetrics: data })
     }
 
     if (!session.organizationId) {
-      return jsonResponse({ message: 'Sessao de ONG obrigatoria.' }, 403)
+      return jsonResponse(request, { message: 'Sessao de ONG obrigatoria.' }, 403)
     }
 
     const startDate = body.startDate ?? new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()
@@ -94,7 +97,7 @@ Deno.serve(async (request) => {
       })),
     ])
 
-    return jsonResponse({
+    return jsonResponse(request, {
       period: { startDate, endDate },
       attendances: attendances ?? [],
       donationEntries: entries ?? [],
@@ -102,6 +105,6 @@ Deno.serve(async (request) => {
       csv,
     })
   } catch (error) {
-    return jsonResponse({ message: (error as Error).message }, 500)
+    return jsonResponse(request, { message: (error as Error).message }, 500)
   }
 })

@@ -7,8 +7,8 @@ interface DonationsTabProps {
   setDonationDirection: (value: 'entry' | 'exit') => void
   donationCategory: string
   setDonationCategory: (value: string) => void
-  donationQuantity: number
-  setDonationQuantity: (value: number) => void
+  donationQuantityInput: string
+  setDonationQuantityInput: (value: string) => void
   donationAmountInput: string
   setDonationAmountInput: (value: string) => void
   donationUnit: string
@@ -27,8 +27,8 @@ export function DonationsTab({
   setDonationDirection,
   donationCategory,
   setDonationCategory,
-  donationQuantity,
-  setDonationQuantity,
+  donationQuantityInput,
+  setDonationQuantityInput,
   donationAmountInput,
   setDonationAmountInput,
   donationUnit,
@@ -79,12 +79,12 @@ export function DonationsTab({
         <label className="mt-3 block text-sm">
           Quantidade
           <input
-            type="number"
-            min={0}
-            step="0.01"
-            value={donationQuantity}
-            onChange={(event) => setDonationQuantity(Number(event.target.value))}
+            type="text"
+            inputMode="decimal"
+            value={donationQuantityInput}
+            onChange={(event) => setDonationQuantityInput(event.target.value)}
             className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 transition focus:border-slate-900 dark:focus:border-cyan-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus-visible:ring-cyan-700"
+            placeholder="0"
           />
         </label>
 

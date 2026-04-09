@@ -24,6 +24,10 @@ interface ActivateCodeResponse {
 
 interface SyncEventsResponse {
   appliedEventIds: string[]
+  rejectedEvents?: Array<{
+    id: string
+    reason: string
+  }>
 }
 
 interface SupabaseInvokeError {
@@ -35,7 +39,7 @@ interface SupabaseInvokeError {
 
 const LOCAL_CODE_MAP_KEY = 'atlas.localCodeMap'
 const allowInsecureFallback =
-  import.meta.env.DEV || import.meta.env.VITE_ALLOW_INSECURE_LOCAL_AUTH === 'true'
+  import.meta.env.DEV && import.meta.env.VITE_ALLOW_INSECURE_LOCAL_AUTH === 'true'
 
 function shouldUseLocalAuthFallback(
   error: SupabaseInvokeError | null,
@@ -93,20 +97,7 @@ export async function activateCode(
     }
   }
 
-  const platformCode = import.meta.env.VITE_PLATFORM_MASTER_CODE
   const code = normalizeCode(payload.code)
-
-  if (platformCode && code === platformCode.toUpperCase()) {
-    return {
-      success: true,
-      session: {
-        sessionToken: randomToken(),
-        organizationId: null,
-        organizationName: 'Plataforma CoreWard Atlas',
-        isPlatformAdmin: true,
-      },
-    }
-  }
 
   if (!code.startsWith('ATLAS-')) {
     return {

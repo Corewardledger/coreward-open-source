@@ -140,7 +140,7 @@ function App() {
   const [donationCategory, setDonationCategory] = useState(
     DEFAULT_DONATION_CATEGORIES[0] ?? 'outros',
   )
-  const [donationQuantity, setDonationQuantity] = useState(0)
+  const [donationQuantityInput, setDonationQuantityInput] = useState('')
   const [donationAmountInput, setDonationAmountInput] = useState('0')
   const [donationUnit, setDonationUnit] = useState('itens')
   const [donationDate, setDonationDate] = useState(todayYmd())
@@ -212,8 +212,15 @@ function App() {
 
     try {
       const response = await syncEvents(session.sessionToken, queued)
-      await removeQueuedEvents(response.appliedEventIds)
-      setFlashMessage(`Dados enviados (${response.appliedEventIds.length} registros).`)
+      const rejectedDropIds = (response.rejectedEvents ?? [])
+        .filter((item) => item.reason !== 'db_error' && item.reason !== 'log_failed')
+        .map((item) => item.id)
+      const idsToRemove = Array.from(new Set([...response.appliedEventIds, ...rejectedDropIds]))
+
+      await removeQueuedEvents(idsToRemove)
+      setFlashMessage(
+        `Dados enviados (${response.appliedEventIds.length} registros, ${rejectedDropIds.length} rejeitados).`,
+      )
     } catch {
       setFlashMessage('Sem internet agora. Seus dados estão salvos e vão subir depois.')
     }
@@ -376,6 +383,8 @@ function App() {
   async function handleAddDonation(event: FormEvent) {
     event.preventDefault()
     if (!session?.organizationId) return
+    const parsedDonationQuantity =
+      donationQuantityInput.trim() === '' ? 0 : Number(donationQuantityInput.replace(',', '.'))
     const parsedDonationAmount =
       donationAmountInput.trim() === '' ? 0 : Number(donationAmountInput.replace(',', '.'))
 
@@ -386,8 +395,8 @@ function App() {
     }
 
     if (
-      !Number.isFinite(donationQuantity) ||
-      donationQuantity < 0 ||
+      !Number.isFinite(parsedDonationQuantity) ||
+      parsedDonationQuantity < 0 ||
       !Number.isFinite(parsedDonationAmount) ||
       parsedDonationAmount < 0
     ) {
@@ -395,7 +404,7 @@ function App() {
       return
     }
 
-    if (donationQuantity === 0 && parsedDonationAmount === 0) {
+    if (parsedDonationQuantity === 0 && parsedDonationAmount === 0) {
       setFlashMessage('Informe quantidade ou valor para salvar a doação.')
       return
     }
@@ -406,7 +415,7 @@ function App() {
       organizationId: session.organizationId,
       direction: donationDirection,
       category: donationCategory,
-      quantity: donationQuantity,
+      quantity: parsedDonationQuantity,
       amountBrl: parsedDonationAmount,
       unit: donationUnit,
       happenedOn: donationDate,
@@ -425,7 +434,7 @@ function App() {
     try {
       await enqueueEvent(eventPayload)
       setDonations((current) => [record, ...current])
-      setDonationQuantity(0)
+      setDonationQuantityInput('')
       setDonationAmountInput('0')
       setDonationNote('')
       await flushQueue()
@@ -686,8 +695,8 @@ function App() {
                   setDonationDirection={setDonationDirection}
                   donationCategory={donationCategory}
                   setDonationCategory={setDonationCategory}
-                  donationQuantity={donationQuantity}
-                  setDonationQuantity={setDonationQuantity}
+                  donationQuantityInput={donationQuantityInput}
+                  setDonationQuantityInput={setDonationQuantityInput}
                   donationAmountInput={donationAmountInput}
                   setDonationAmountInput={setDonationAmountInput}
                   donationUnit={donationUnit}
