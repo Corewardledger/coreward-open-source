@@ -1,4 +1,6 @@
-﻿import type { FormEvent } from 'react'
+﻿import { useState } from 'react'
+import type { FormEvent } from 'react'
+import { LEGAL_TERMS_TEXT, LEGAL_TERMS_TITLE, LEGAL_TERMS_UPDATED_AT } from '../lib/legal'
 
 interface AccessScreenProps {
   codeInput: string
@@ -29,6 +31,25 @@ export function AccessScreen({
   onToggleTheme,
   onSubmit,
 }: AccessScreenProps) {
+  const [acceptedTerms, setAcceptedTerms] = useState(() => {
+    if (typeof window === 'undefined') return false
+    return Boolean(window.localStorage.getItem('atlas.legalAcceptedAt'))
+  })
+  const [isTermsModalOpen, setIsTermsModalOpen] = useState(false)
+
+  function handleTermsToggle(nextValue: boolean) {
+    setAcceptedTerms(nextValue)
+
+    if (typeof window === 'undefined') return
+
+    if (nextValue) {
+      window.localStorage.setItem('atlas.legalAcceptedAt', new Date().toISOString())
+      return
+    }
+
+    window.localStorage.removeItem('atlas.legalAcceptedAt')
+  }
+
   const shellClass =
     theme === 'dark'
       ? 'min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 px-4 py-8 text-slate-100 transition-colors'
@@ -106,11 +127,39 @@ export function AccessScreen({
 
             <button
               type="submit"
-              disabled={accessLoading}
+              disabled={accessLoading || !acceptedTerms}
               className="w-full rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:scale-[1.01] hover:bg-slate-800 disabled:opacity-60 dark:bg-cyan-700 dark:hover:bg-cyan-600"
             >
               {accessLoading ? 'entrando...' : 'entrar'}
             </button>
+
+            <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300">
+              <label className="flex items-start gap-2">
+                <input
+                  type="checkbox"
+                  checked={acceptedTerms}
+                  onChange={(event) => handleTermsToggle(event.target.checked)}
+                  className="mt-0.5 h-4 w-4 rounded border-slate-400 text-cyan-700 focus:ring-cyan-500 dark:border-slate-600"
+                />
+                <span>
+                  Ao entrar, você concorda com os{' '}
+                  <button
+                    type="button"
+                    onClick={() => setIsTermsModalOpen(true)}
+                    className="font-semibold text-cyan-700 underline underline-offset-2 dark:text-cyan-400"
+                  >
+                    Termos de Uso e Política de Privacidade
+                  </button>
+                  .
+                </span>
+              </label>
+
+              {!acceptedTerms && (
+                <p className="mt-2 text-[11px] text-amber-700 dark:text-amber-400">
+                  Marque a concordância para continuar.
+                </p>
+              )}
+            </div>
           </form>
         </section>
       </div>
@@ -120,7 +169,34 @@ export function AccessScreen({
           {flashMessage}
         </p>
       )}
+
+      {isTermsModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4">
+          <div className="w-full max-w-4xl rounded-2xl border border-slate-200 bg-white p-4 shadow-2xl dark:border-slate-700 dark:bg-slate-900">
+            <div className="mb-3 flex items-start justify-between gap-3 border-b border-slate-200 pb-3 dark:border-slate-700">
+              <div>
+                <h4 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+                  {LEGAL_TERMS_TITLE}
+                </h4>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Última atualização: {LEGAL_TERMS_UPDATED_AT}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsTermsModalOpen(false)}
+                className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-slate-900 hover:text-slate-900 dark:border-slate-600 dark:text-slate-200 dark:hover:border-slate-300 dark:hover:text-white"
+              >
+                fechar
+              </button>
+            </div>
+
+            <div className="max-h-[65vh] overflow-auto rounded-lg border border-slate-200 bg-slate-50 p-4 text-xs leading-6 text-slate-700 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300">
+              <pre className="whitespace-pre-wrap font-sans">{LEGAL_TERMS_TEXT}</pre>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   )
 }
-
