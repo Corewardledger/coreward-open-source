@@ -51,10 +51,10 @@ export function InsightsTab({
 
       <article className="atlas-enter-soft atlas-elevate rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-colors dark:border-slate-700 dark:bg-slate-900">
         <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-          Recomendações Inteligentes
+          Recomenda\u00E7\u00F5es Inteligentes
         </h3>
         <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-          Geração automática em evento crítico ou a cada {periodicDays} dias.
+          Gera\u00E7\u00E3o autom\u00E1tica em evento cr\u00EDtico ou a cada {periodicDays} dias.
         </p>
 
         {insights.length === 0 ? (
@@ -70,8 +70,8 @@ export function InsightsTab({
                 <li key={insight.id} className="rounded-lg border border-slate-200 p-3 dark:border-slate-700">
                   <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                     {insight.reason === 'critical'
-                      ? 'Atualização por evento crítico'
-                      : 'Resumo automático'}
+                      ? 'Atualiza\u00E7\u00E3o por evento cr\u00EDtico'
+                      : 'Resumo autom\u00E1tico'}
                   </p>
                   <p className="mt-1 text-sm text-slate-700 dark:text-slate-200">
                     {sanitizeInsightText(insight.summary)}
